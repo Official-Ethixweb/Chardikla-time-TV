@@ -28,10 +28,14 @@ export default function LoginForm() {
         return;
       }
       // Only internal destinations: an open redirect here would let a crafted
-      // link bounce someone off-site immediately after signing in.
+      // link bounce someone off-site immediately after signing in. One leading
+      // slash and no backslash or control characters: browsers read
+      // "/\evil.com" as "//evil.com".
       const next = params.get("next");
       const dest =
-        next && next.startsWith("/") && !next.startsWith("//") ? next : "/admin/";
+        next && /^\/(?![\/\\])/.test(next) && !/[\\\u0000-\u001f\u007f]/.test(next)
+          ? next
+          : "/admin/";
       router.push(dest);
       router.refresh();
     } catch {

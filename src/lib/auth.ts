@@ -12,6 +12,16 @@
 export const SESSION_COOKIE = "ctv_admin";
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // one working day
 
+/** A shorter AUTH_SECRET can be brute forced offline from one cookie. It still
+ *  works (so a live site is never locked out), but a warning is logged so it
+ *  gets replaced with `openssl rand -hex 32`. */
+export const MIN_SECRET_LENGTH = 32;
+export function warnIfWeakSecret(secret: string): void {
+  if (secret && secret.length < MIN_SECRET_LENGTH) {
+    console.warn("[auth] AUTH_SECRET is shorter than 32 characters; replace it with `openssl rand -hex 32`.");
+  }
+}
+
 function b64url(bytes: Uint8Array<ArrayBufferLike>): string {
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);

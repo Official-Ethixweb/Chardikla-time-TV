@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   res.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: new URL(request.url).protocol === "https:",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 0,
   });

@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE, cookieOptions, createSession, safeEqual } from "@/lib/auth";
+import {
+  warnIfWeakSecret,
+  SESSION_COOKIE,
+  cookieOptions,
+  createSession,
+  safeEqual,
+} from "@/lib/auth";
 import { clientKey, rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -25,6 +31,7 @@ export async function POST(request: Request) {
   const user = process.env.ADMIN_USERNAME;
   const pass = process.env.ADMIN_PASSWORD;
 
+  warnIfWeakSecret(secret ?? "");
   if (!secret || !user || !pass) {
     return NextResponse.json(
       { error: "Admin login is not configured on this deployment." },
@@ -56,7 +63,9 @@ export async function POST(request: Request) {
   res.cookies.set(
     SESSION_COOKIE,
     token,
-    cookieOptions(new URL(request.url).protocol === "https:"),
+    // Not the request URL's protocol: behind a TLS-terminating proxy Next sees
+    // plain http and would drop the flag.
+    cookieOptions(process.env.NODE_ENV === "production"),
   );
   return res;
 }

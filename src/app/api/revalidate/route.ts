@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { safeEqual } from "@/lib/auth";
 import { CACHE_TAGS } from "@/lib/wp";
 import { clientKey, rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
 
   // Also accept the secret as a header, which is easier to set in some hosts.
   const provided = body.secret ?? request.headers.get("x-revalidate-secret");
-  if (provided !== secret) {
+  if (typeof provided !== "string" || !safeEqual(provided, secret)) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
